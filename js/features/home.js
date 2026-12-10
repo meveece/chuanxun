@@ -147,16 +147,23 @@
 
     /* 换聊天对象（会话真的换了）时，主页跟着换成这个人：
        这样切到 B 就不会还挂着 A 的名字和 A 的天数。
-       同一个会话内用右上角三条杠换的人，不会被这里覆盖。 */
-    const OWNER_SESSION_FLAG = 'cxHomeOwnerSession';
+       只有在本会话里用右上角三条杠主动选过的人，才不会被覆盖；
+       一旦换了会话，这个「手动」标记就作废，按新会话的人来。 */
+    const OWNER_MANUAL_FLAG = 'cxHomeOwnerManual';
+
+    function setOwnerManual() {
+        try { localStorage.setItem(OWNER_MANUAL_FLAG, '1'); } catch (e) { }
+    }
+
+    function clearOwnerManual() {
+        try { localStorage.removeItem(OWNER_MANUAL_FLAG); } catch (e) { }
+    }
 
     function syncOwnerToSession() {
         try {
             const cur = (typeof SESSION_ID !== 'undefined' && SESSION_ID) ? SESSION_ID : '';
             if (!cur) return;
-            const last = localStorage.getItem(OWNER_SESSION_FLAG) || '';
-            if (last === cur) return;
-            localStorage.setItem(OWNER_SESSION_FLAG, cur);
+            if (localStorage.getItem(OWNER_MANUAL_FLAG)) return;
             if (window.cxIsGroup && window.cxIsGroup()) return;
             const o = readHomeOwner();
             if (o && o.sid === cur) return;
@@ -235,8 +242,8 @@
         ov.querySelector('#hs-sw-cancel').onclick = close;
         Array.prototype.forEach.call(ov.querySelectorAll('[data-own]'), function (b) {
             b.onclick = function () {
-                if (b.dataset.own === 'cur') setHomeOwner(null);
-                else setHomeOwner({ sid: b.dataset.sid || '', name: b.dataset.name || '', avatar: b.dataset.avatar || '' });
+                if (b.dataset.own === 'cur') { clearOwnerManual(); setHomeOwner(null); }
+                else { setOwnerManual(); setHomeOwner({ sid: b.dataset.sid || '', name: b.dataset.name || '', avatar: b.dataset.avatar || '' }); }
                 close();
             };
         });

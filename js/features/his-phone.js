@@ -743,9 +743,10 @@
             const custom = (() => {
                 try { return !!(settings.prob && settings.prob[p.k] != null); } catch (e) { return false; }
             })();
-            html += `<div class="hp-prob-row"${p.t ? ` title="${esc(p.t)}"` : ''}>
+            html += `<div class="hp-prob-row">
                 <span class="hp-prob-main">
                     <b class="hp-prob-name">${esc(p.n)}</b>
+                    ${p.t ? `<em class="hp-prob-desc">${esc(p.t)}</em>` : ''}
                 </span>
                 <span class="hp-prob-ctl">
                     <button data-prob="${esc(p.k)}" data-step="-1" title="${p.p === 2 ? '少一秒' : '少一点'}">−</button>
