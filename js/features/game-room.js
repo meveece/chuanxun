@@ -2022,7 +2022,7 @@
             try {
                 if (!sheet || sheet.classList.contains('rs-hidden')) return;
                 if (!TALKS_OF[view]) return;
-                if (Math.random() > 0.26) return;
+                if (Math.random() > (typeof window.prob === 'function' ? window.prob('gameTaCard', 0.26) : 0.26)) return;
                 const line = strictCardLine(44);
                 if (!line) return;
                 const who = (view === 'fly' && fcPlayers.length > 2)
