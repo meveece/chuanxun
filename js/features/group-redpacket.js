@@ -121,14 +121,15 @@
         setTimeout(step, delay);
     }
 
-    /* 抢完了，有人接一句话 */
+    /* 抢完了，有人接一句话（只说他自己的字卡，不自带台词） */
     function maybeSay(sp, grabs) {
         if (!grabs || !grabs.length) return;
         if (Math.random() > 0.55) return;
+        const line = cardLine();
+        if (!line) return;
         const list = members().filter(x => x.name !== myName());
         if (!list.length) return;
         const who = list[Math.floor(Math.random() * list.length)];
-        const line = cardLine() || ['谢了。', '抢到了，谢老板。', '手慢了。', '就一块多，也行。'][Math.floor(Math.random() * 4)];
         setTimeout(() => {
             try {
                 addMessage({
@@ -209,14 +210,18 @@
         return true;
     }
 
-    /* ---------- 我自己在群里发一个 ---------- */
-    function sendMine(total, memo) {
+    /* ---------- 我自己在群里发一个（个数、总金额自己填） ---------- */
+    function sendMine(total, memo, count) {
         if (!isGroup()) return false;
         const list = members();
         if (!list.length) return false;
         const amt = round2(total);
         if (!(amt > 0)) return false;
-        const count = Math.max(2, Math.min(list.length, 3 + Math.floor(Math.random() * 4)));
+        const maxCount = list.length + 1;
+        let cnt = Math.round(Number(count) || 0);
+        if (!(cnt >= 2)) cnt = Math.min(maxCount, 3);
+        cnt = Math.max(2, Math.min(maxCount, cnt));
+        if (amt < cnt * 0.01) return false;
         const msgId = Date.now() + Math.random();
         try {
             addMessage({
@@ -228,7 +233,7 @@
                     kind: 'grouprp',
                     from: myName(),
                     total: amt,
-                    count: count,
+                    count: cnt,
                     grabs: [],
                     state: 'pending',
                     mine: true,
@@ -243,6 +248,52 @@
         try { if (typeof playSound === 'function') playSound('message'); } catch (e) { }
         refresh();
         scheduleOthers(msgId, 2200 + Math.random() * 2600);
+        return cnt;
+    }
+
+    /* ---------- 指定对象：只给某一个人的红包 ---------- */
+    function sendToOne(total, who, memo) {
+        if (!isGroup()) return false;
+        const amt = round2(total);
+        if (!(amt > 0)) return false;
+        const name = (who && who.name) ? String(who.name) : '';
+        if (!name) return false;
+        const msgId = Date.now() + Math.random();
+        try {
+            addMessage({
+                id: msgId,
+                sender: 'user',
+                text: '',
+                type: 'normal',
+                special: {
+                    kind: 'grouprp',
+                    from: myName(),
+                    total: amt,
+                    count: 1,
+                    grabs: [],
+                    state: 'pending',
+                    mine: true,
+                    to: name,
+                    toSid: (who && who.sid) ? String(who.sid) : '',
+                    memo: (memo || '').trim() || '给你一个人'
+                },
+                timestamp: new Date(),
+                status: 'sent',
+                favorited: false,
+                note: null
+            });
+        } catch (e) { return false; }
+        try { if (typeof playSound === 'function') playSound('message'); } catch (e) { }
+        refresh();
+        /* 他隔一会儿自己点开收下 */
+        setTimeout(() => {
+            const m2 = findMsg(msgId);
+            if (!m2 || !m2.special || m2.special.state !== 'pending') return;
+            m2.special.grabs = m2.special.grabs || [];
+            m2.special.grabs.push({ name: name, amount: amt, mine: false, at: Date.now() });
+            m2.special.state = 'done';
+            refresh();
+        }, 3000 + Math.random() * 5000);
         return true;
     }
 
@@ -272,5 +323,5 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
 
-    window.GroupRedPacket = { send: sendRedPacket, sendMine: sendMine, grab: grab, tick: tick };
+    window.GroupRedPacket = { send: sendRedPacket, sendMine: sendMine, sendToOne: sendToOne, grab: grab, tick: tick };
 })();

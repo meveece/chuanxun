@@ -10902,3 +10902,20 @@
 .grp-rp-btn:active { transform: scale(.97); }
 .grp-rp-foot { margin-top: 9px; font-size: 11.5px; opacity: .9; }
 .grp-rp-best { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.22); font-size: 11px; opacity: .9; }
+/* ===== 钱包 · 群聊转给谁 / 红包个数 ===== */
+.wx-grp { margin: 8px 0 4px; display: flex; flex-direction: column; gap: 8px; }
+.wx-fld { display: flex; align-items: center; gap: 8px; }
+.wx-fld-l { flex: 0 0 42px; font-size: 12px; opacity: .72; }
+.wx-sel, .wx-num {
+    flex: 1; height: 36px; border-radius: 10px; padding: 0 10px;
+    border: 1px solid var(--border-color); background: var(--secondary-bg);
+    color: inherit; font-size: 13px;
+}
+.wx-sel:focus, .wx-num:focus { outline: none; border-color: var(--accent-color); }
+.wx-seg { display: flex; gap: 6px; flex: 1; }
+.wx-seg-b {
+    flex: 1; height: 32px; border-radius: 9px; cursor: pointer;
+    border: 1px solid var(--border-color); background: transparent;
+    color: inherit; font-size: 12px; transition: background .14s ease, color .14s ease;
+}
+.wx-seg-b.active { background: var(--accent-color); border-color: var(--accent-color); color: #fff; }

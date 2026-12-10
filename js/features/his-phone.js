@@ -722,7 +722,7 @@
         const all = (window.ExtraLib && window.ExtraLib.PROBS) || [];
         if (!all.length) { body.innerHTML = '<div class="hp-empty">概率表还没加载好。</div>'; return; }
         /* 面板只摊开对外公开的那几项，其它都走默认值 */
-        const list = all.filter(p => p.p);
+        const list = all.filter(p => p.p && !p.hide);
         const bar = screen.querySelector('#hp-prob-bar');
         const ttl = screen.querySelector('#hp-prob .hp-chat-title span');
         if (ttl) ttl.textContent = '共 ' + list.length + ' 项';
