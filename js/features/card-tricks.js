@@ -82,7 +82,7 @@
     function noRecall(msg) {
         const sp = msg && msg.special;
         if (!sp) return false;
-        return sp.kind === 'transfer' || sp.kind === 'redpacket' || sp.kind === 'gift';
+        return sp.kind === 'transfer' || sp.kind === 'redpacket' || sp.kind === 'grouprp' || sp.kind === 'gift';
     }
 
     function recall(id) {

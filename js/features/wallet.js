@@ -345,6 +345,18 @@
             return;
         }
 
+        /* 群聊里发红包 = 群红包：拆成几份，谁都能抢 */
+        if (isRp && window.cxIsGroup && window.cxIsGroup()
+            && window.GroupRedPacket && typeof window.GroupRedPacket.sendMine === 'function') {
+            if (window.GroupRedPacket.sendMine(amt, memo)) {
+                b.me = round2(b.me - amt);
+                saveBal();
+                close();
+                showNotification(`红包已发到群里 ¥${amt.toFixed(2)}`, 'success', 2200);
+                return;
+            }
+        }
+
         const msgId = Date.now() + Math.random();
         try {
             addMessage({
